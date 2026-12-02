@@ -53,7 +53,7 @@ print("Removed", before - len(df), "passengers with no start time")
 
 minutes = (df[START_COL] // 100) % 100
 seconds = df[START_COL] % 100
-print("Max minutes:", minutes.max(), "| Min minutes:", minutes.min())
+print("Max minutes:", minutes.max(), "| Max seconds:", seconds.max())
 
 df["start_s"] = hhmmss_to_seconds(df[START_COL])
 df["hour"] = (df[START_COL] // 10000).astype(int)
@@ -72,3 +72,23 @@ print("Average passenger per hour:", round(avg, 1))
 print("Busiest hour:", busiest)
 print("Average gap between arrivals (s):", round(3600 / avg, 1))
 print("Arrival rate λ (per second):", avg / 3600)
+
+passengers_per_session = df.groupby("day").size()
+first_start = df.groupby("day")["start_s"].min()
+last_start = df.groupby("day")["start_s"].max()
+session_length = last_start - first_start
+rate_per_hour = passengers_per_session / (session_length / 3600)
+
+is_experimental = df.groupby("day")["experimental"].first()
+normal_rates = rate_per_hour[~is_experimental]
+normal_rates_avg = normal_rates.mean()
+experimental_rates = rate_per_hour[is_experimental]
+experimental_dates = experimental_rates.index.str[:10]
+checkpoint_rate_by_date = experimental_rates.groupby(experimental_dates).sum()
+
+
+print(f"Normal sessions, average arrival rate (passengers/hour): {normal_rates_avg}")
+
+print("Experimental days, both lanes combined (passengers/hour):")
+
+print(checkpoint_rate_by_date) 

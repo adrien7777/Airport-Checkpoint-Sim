@@ -70,3 +70,13 @@
 - WTMD start times are recorded but end times are not thus we are not able to measure the duration of this stage.
 - Some stages such as WTMD check will not be used some users thus there will be a blank value for this stages for everyone else.
 - Date is written out dd/mm//yyyy, may cause issues with panda.
+
+## Arrival rates
+Calculated per session (passenger divided by session length), to avoid partial-hour miscalculation
+
+- **Normal (one-lane) sessions:** ~96 passengers/hour (one every ~37.5 s; λ ≈ 0.0267/s)
+- **Experimental days (both lanes combined):** Dec 6 ~248/h, Dec 17 ~199/h, Dec 18 ~279/h
+
+Notes:
+- Experimental days were early morning sessions so (~5-7 am), which are the airport's busiest period, so not directly comparable to normal sessions which occurred during afternoon and morning
+- These are service start times, not arrival start times so busy periods may not be well represented
