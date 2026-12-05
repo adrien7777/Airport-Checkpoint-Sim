@@ -70,6 +70,10 @@
 - WTMD start times are recorded but end times are not thus we are not able to measure the duration of this stage.
 - Some stages such as WTMD check will not be used some users thus there will be a blank value for this stages for everyone else.
 - Date is written out dd/mm//yyyy, may cause issues with panda.
+- Missing Row: 2405 - 2 negatives - 2403 expected but the count echoed 2402. Where did the extra row go
+- Max outlier: the max service time is 36 079 seconds (about 10 hours). Is it a data entry error?
+- Zero minimum: the minimum service time recorded was 0 s. Is a 0 second bag drop real or an error
+- For more detail, run notebook/service_times.py and see the information
 
 ## Arrival rates
 Calculated per session (passenger divided by session length), to avoid partial-hour miscalculation
