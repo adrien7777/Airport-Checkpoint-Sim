@@ -70,10 +70,32 @@
 - WTMD start times are recorded but end times are not thus we are not able to measure the duration of this stage.
 - Some stages such as WTMD check will not be used some users thus there will be a blank value for this stages for everyone else.
 - Date is written out dd/mm//yyyy, may cause issues with panda.
-- Missing Row: 2405 - 2 negatives - 2403 expected but the count echoed 2402. Where did the extra row go
-- Max outlier: the max service time is 36 079 seconds (about 10 hours). Is it a data entry error?
+
+- Missing Row (Resolved!): 2405 - 2 negatives - 2403 expected but the count echoed 2402. Where did the extra row go?
+
+One of the rows (2018_02_23, row 237) has no time start or time end baggage statistics so it was dropped by dropna.
+2405 -> 2404 -> 2402
+
+
+- Max outlier (Resolved!): the max service time is 36 079 seconds (about 10 hours). Is it a data entry error?
+
+Yes, it was a data entry error. Raw start data was 0161821 and end was 161940. Hours differ by exactly 10 hours and
+min/sec by 79s so that end time was mistyped (161 instead of 061). Rule is now remove service times that are greater
+than 600s (MAX_SERVICE_TIME). The next longest time for service was 330s so 600s leaves ample room for slow passengers.
+Removed 1 row from Bag Drop. Before/after: mean 80.5 → 65.5 s, std 735.7 → 36.4 s, max 36,079 → 330 s
+
 - Zero minimum: the minimum service time recorded was 0 s. Is a 0 second bag drop real or an error
+
+0 second bag drop was not real, there was 3 boxes assigned and other passengers with similar box sums had minimum 2 second
+or 3 second times. Rule: removed passenger rows with a bag drop time of less than 1 second (MIN_SERVICE_TIME). Removed
+1 row from Bag-Drop.
+
 - For more detail, run notebook/service_times.py and see the information
+
+- Summary:
+
+Bag-drop cleaning: 2405 -> 2404 (1 missing their time) 2404 -> 2402 (2 negative times) 2402 -> 2401 (1 time over the max) 
+2401 -> 2400 (Removed 1 row with 0 second service time). 
 
 ## Arrival rates
 Calculated per session (passenger divided by session length), to avoid partial-hour miscalculation
