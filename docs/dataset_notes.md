@@ -97,6 +97,13 @@ or 3 second times. Rule: removed passenger rows with a bag drop time of less tha
 Bag-drop cleaning: 2405 -> 2404 (1 missing their time) 2404 -> 2402 (2 negative times) 2402 -> 2401 (1 time over the max) 
 2401 -> 2400 (Removed 1 row with 0 second service time).
 
+## Service times
+
+- Normal versus Experimental
+
+Bag drop similar (median 58 vs 60 s). Reclaim much faster on experimental days (median 55 → 39 s, mean 64.5 → 50.6 s, about −29%). Model reclaim separately per setup.
+
+
 ## Reclaim
 
 Cleaning:

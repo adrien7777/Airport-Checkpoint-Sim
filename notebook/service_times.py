@@ -78,15 +78,15 @@ bag_reclaim = calculate_service_time(df, START_RECLAIM, END_RECLAIM, "Bag-Reclai
 
 #print(bag_drop.sort_values("service_time", ascending=False).head(5)[["day", START_COL, END_COL, "service_time"]])
 #print(bag_drop.sort_values("service_time", ascending=True).head(5)[["day", START_COL, END_COL, "service_time"]])
-
-print("Bag-Reclaim Service Time Statistics:", bag_reclaim["service_time"].describe())   
-
-print(df[START_RECLAIM].dtype)
-
+#print(df[START_RECLAIM].dtype)
 #converted = pd.to_numeric(df[START_RECLAIM], errors='coerce')
 #is_text = converted.isna() & df[START_RECLAIM].notna()
 
 #print(df[is_text][["day", START_RECLAIM, END_RECLAIM]])
 
+print(bag_drop.groupby("experimental")["service_time"].agg(["mean", "median", "min", "max", "count"]))
+print(bag_reclaim.groupby("experimental")["service_time"].agg(["mean", "median", "min", "max", "count"]))
+
+print("Bag-Reclaim Service Time Statistics:", bag_reclaim["service_time"].describe())   
 
 print("Bag-Drop Service Time Statistics:", bag_drop["service_time"].describe())     
