@@ -95,7 +95,27 @@ or 3 second times. Rule: removed passenger rows with a bag drop time of less tha
 - Summary:
 
 Bag-drop cleaning: 2405 -> 2404 (1 missing their time) 2404 -> 2402 (2 negative times) 2402 -> 2401 (1 time over the max) 
-2401 -> 2400 (Removed 1 row with 0 second service time). 
+2401 -> 2400 (Removed 1 row with 0 second service time).
+
+## Reclaim
+
+Cleaning:
+- Text in time columns: 2 rows had notes instead of times
+  ("girlfriend reclaims baggage", "reclaim by daughter"):
+  bags picked up by someone else. Converted with
+  pd.to_numeric(errors="coerce") → became NaN → removed by dropna.
+- Missing (including the 2 text rows): ___ removed by dropna.
+- Negatives: 1 removed.
+- Too long (> 600 s): 1 removed.
+- Too short (< 1 s): 4 removed (0 s times). Not investigated
+  individually; assumed recording errors, same rule as bag drop.
+- Final count: 2,388.
+
+Results (after cleaning):
+- mean 58.4 s, median 48.2 s, std 48.2 s, min 1.0 s, max 445.0 s
+
+Future model note: some passengers' bags are reclaimed by
+another group member. 
 
 ## Arrival rates
 Calculated per session (passenger divided by session length), to avoid partial-hour miscalculation
@@ -106,3 +126,5 @@ Calculated per session (passenger divided by session length), to avoid partial-h
 Notes:
 - Experimental days were early morning sessions so (~5-7 am), which are the airport's busiest period, so not directly comparable to normal sessions which occurred during afternoon and morning
 - These are service start times, not arrival start times so busy periods may not be well represented
+
+

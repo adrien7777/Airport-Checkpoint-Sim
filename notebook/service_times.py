@@ -4,6 +4,8 @@ DATA_PATH = "data/raw/security_checkpoint_data.xlsx"
 EXPERIMENTAL_DAYS = ["2018_12_06", "2018_12_17", "2018_12_18"]
 START_COL = "Time Start Baggage drop off"
 END_COL = "Time End Baggage drop off"
+START_RECLAIM = "Time Start Baggage reclaim"
+END_RECLAIM = "Time End Baggage reclaim"
 MAX_SERVICE_TIME = 600  # seconds
 MIN_SERVICE_TIME = 1 # seconds
 
@@ -22,6 +24,10 @@ def hhmmss_to_seconds(t):
 
 def calculate_service_time(df, start_col, end_col, stage_name):
     """Calculate service time in seconds for each passenger."""
+
+    df[start_col] = pd.to_numeric(df[start_col], errors='coerce')
+    df[end_col] = pd.to_numeric(df[end_col], errors='coerce')
+
     df = df.dropna(subset=[start_col, end_col])
     df["start_s"] = hhmmss_to_seconds(df[start_col])
     df["end_s"] = hhmmss_to_seconds(df[end_col])
@@ -68,9 +74,19 @@ print(list(df.columns))
 
 bag_drop = calculate_service_time(df, START_COL, END_COL, "Bag-Drop")
 
-#print(bag_drop.sort_values("service_time", ascending=False).head(5)[["day", START_COL, END_COL, "service_time"]])
+bag_reclaim = calculate_service_time(df, START_RECLAIM, END_RECLAIM, "Bag-Reclaim")
 
-print(bag_drop.sort_values("service_time", ascending=True).head(5)[["day", START_COL, END_COL, "service_time"]])
+#print(bag_drop.sort_values("service_time", ascending=False).head(5)[["day", START_COL, END_COL, "service_time"]])
+#print(bag_drop.sort_values("service_time", ascending=True).head(5)[["day", START_COL, END_COL, "service_time"]])
+
+print("Bag-Reclaim Service Time Statistics:", bag_reclaim["service_time"].describe())   
+
+print(df[START_RECLAIM].dtype)
+
+#converted = pd.to_numeric(df[START_RECLAIM], errors='coerce')
+#is_text = converted.isna() & df[START_RECLAIM].notna()
+
+#print(df[is_text][["day", START_RECLAIM, END_RECLAIM]])
 
 
 print("Bag-Drop Service Time Statistics:", bag_drop["service_time"].describe())     
