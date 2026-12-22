@@ -134,4 +134,21 @@ Notes:
 - Experimental days were early morning sessions so (~5-7 am), which are the airport's busiest period, so not directly comparable to normal sessions which occurred during afternoon and morning
 - These are service start times, not arrival start times so busy periods may not be well represented
 
+## Flowchart Assumptions
+
+1. Failed checks are not considered:
+
+Passengers receiving a patdown or an ETD check automatically clears it and continues on to baggage reclaim. 
+Secondary screenings or inspection failures are not accounted.
+
+2. Pat-down selection is not caused by failed WTMDs:
+
+Passengers who walked through the metal detector numerous times were not more likely to receive a WTMD check.
+Selection for the patdown appears random alongside the ETD.
+
+3. X-ray scanning isn't timed:
+
+Bag screening is shown on the diagram but the dataset has no X-ray times. So it is assumed that luggage will meet
+passengers by the time they are done with their security checks. 
+
 
