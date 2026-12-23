@@ -97,7 +97,7 @@ or 3 second times. Rule: removed passenger rows with a bag drop time of less tha
 Bag-drop cleaning: 2405 -> 2404 (1 missing their time) 2404 -> 2402 (2 negative times) 2402 -> 2401 (1 time over the max) 
 2401 -> 2400 (Removed 1 row with 0 second service time).
 
-## Service times
+## Service Times
 
 - Normal versus Experimental
 
@@ -122,9 +122,17 @@ Results (after cleaning):
 - mean 58.4 s, median 48.2 s, std 48.2 s, min 1.0 s, max 445.0 s
 
 Future model note: some passengers' bags are reclaimed by
-another group member. 
+another group member.
 
-## Arrival rates
+## Routing Probabilities
+
+This is the share of all passengers.
+
+First WTMD 99.8% (sanity check; ~5 missing, incl. blank row 235), WTMD 2 13.8%, WTMD 3 0.1% (roughly 0.7% of WTMD 2),
+pat-downs were 8.9%, ETD 13.0%, baggage check 7.2%. Normal days versus experimental days differed by less than 
+~2 percentage points (largest difference: pat-down 8.0% normal vs. 10.0% experimental), so the model uses on overall set for both scenarios.  
+
+## Arrival Rates
 Calculated per session (passenger divided by session length), to avoid partial-hour miscalculation
 
 - **Normal (one-lane) sessions:** ~96 passengers/hour (one every ~37.5 s; λ ≈ 0.0267/s)
