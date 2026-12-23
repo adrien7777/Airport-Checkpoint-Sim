@@ -11,3 +11,12 @@
 - WTMD wait under 1s so bag drop was the bottle neck (WTMD mean of 5 is assumed since no end data)
 
 - TODO: estimate real bag-drop capacity from overlapping bag-drop times in the data.
+
+## Model v0.2 (bag drop into WTMD into reclaim, capacities 2 / 1 / 2, normal-day inputs, 8h, seed 42)
+
+- 719 passengers finished
+- avg waits: bag drop 147 s, WTMD 0.6 s, reclaim 81 s
+- avg total time 363 s (≈ 6 min); matches sum of waits + mean service times
+- bag drop is the bottleneck (~40% of total time)
+- single run is noisy (reclaim 81 s vs ~180 s M/M/2 theory) → TODO: run multiple seeds (replications)
+- TODO: estimate real bag-drop and reclaim capacities from data
