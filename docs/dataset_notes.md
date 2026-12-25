@@ -187,4 +187,11 @@ Selection for the patdown appears random alongside the ETD.
 Bag screening is shown on the diagram but the dataset has no X-ray times. So it is assumed that luggage will meet
 passengers by the time they are done with their security checks. 
 
+## Capacity
 
+- Method: per day, +1 value at each service start, and a -1 at each service end.
+- Max at once per day found for bag drop was between 3-7 while for reclaim was 4-7.
+- Time at each busy level (on busiest day) mostly 1-3 serversl 6-7 only occured for a few seconds.
+- Rule chosen: picking the level covering 98% of the observed time
+- Thus bag drop was chosen to be 5 and reclaim to be 5 as well
+- Model previously assumed 2 servers, overestimating bag-drop queueing.

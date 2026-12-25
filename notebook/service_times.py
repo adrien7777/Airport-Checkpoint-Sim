@@ -8,6 +8,12 @@ START_RECLAIM = "Time Start Baggage reclaim"
 END_RECLAIM = "Time End Baggage reclaim"
 MAX_SERVICE_TIME = 600  # seconds
 MIN_SERVICE_TIME = 1 # seconds
+START_PATDOWN = "Time Start WTMD check"
+END_PATDOWN = "Time End WTMD check"
+START_ETD = "Time Start ETD check"
+END_ETD = "Time End ETD check"
+START_BAGCHECK = "Time Start Baggage Check"
+END_BAGCHECK = "Time End Baggage Check"
 
 sheets = pd.read_excel(DATA_PATH, sheet_name=None)
 print("Sheets loaded:", len(sheets))
@@ -24,6 +30,8 @@ def hhmmss_to_seconds(t):
 
 def calculate_service_time(df, start_col, end_col, stage_name):
     """Calculate service time in seconds for each passenger."""
+
+    df = df.copy()
 
     df[start_col] = pd.to_numeric(df[start_col], errors='coerce')
     df[end_col] = pd.to_numeric(df[end_col], errors='coerce')
@@ -45,6 +53,9 @@ def calculate_service_time(df, start_col, end_col, stage_name):
     is_too_long = df["service_time"] > MAX_SERVICE_TIME
 
     print(f"Service Times for {stage_name} > {MAX_SERVICE_TIME} seconds Removed: {is_too_long.sum()}")
+    
+    
+    # print(df[is_too_long][["day", start_col, end_col, "service_time"]])
 
     df = df[~is_too_long]
 
@@ -60,6 +71,20 @@ def calculate_service_time(df, start_col, end_col, stage_name):
 df = pd.concat(sheets, names=["day", "row"]).reset_index(level="day")
 df["date"] = df["day"].str[:10]
 df["experimental"] = df["date"].isin(EXPERIMENTAL_DAYS)
+print(df[START_PATDOWN].notna().sum())
+print(df[END_PATDOWN].notna().sum())
+print(df[START_ETD].notna().sum())
+print(df[END_ETD].notna().sum())
+print(df[START_BAGCHECK].notna().sum())
+print(df[END_BAGCHECK].notna().sum())
+
+patdown_df = calculate_service_time(df, START_PATDOWN, END_PATDOWN, "Pat-Down")
+etd_df = calculate_service_time(df, START_ETD, END_ETD, "ETD")
+bagcheck_df = calculate_service_time(df, START_BAGCHECK, END_BAGCHECK, "Bag-Check")
+
+print(f"Pat-Down Max {patdown_df['service_time'].max()} seconds")
+print(f"ETD Max {etd_df['service_time'].max()} seconds")
+print(f"Bag-Check Max {bagcheck_df['service_time'].max()} seconds")
 
 missing_start_row = df[START_COL].isna()
 missing_end_row = df[END_COL].isna()
@@ -84,9 +109,103 @@ bag_reclaim = calculate_service_time(df, START_RECLAIM, END_RECLAIM, "Bag-Reclai
 
 #print(df[is_text][["day", START_RECLAIM, END_RECLAIM]])
 
-print(bag_drop.groupby("experimental")["service_time"].agg(["mean", "median", "min", "max", "count"]))
-print(bag_reclaim.groupby("experimental")["service_time"].agg(["mean", "median", "min", "max", "count"]))
+print(patdown_df["service_time"].describe())
+print(etd_df["service_time"].describe())
+print(bagcheck_df["service_time"].describe())
+
+
+print(f" Pat-Down Stats {patdown_df.groupby('experimental')['service_time'].agg(['mean', 'median', 'min', 'max', 'count'])}")
+print(f" ETD Stats {etd_df.groupby('experimental')['service_time'].agg(['mean', 'median', 'min', 'max', 'count'])}")
+print(f" Bag-Check Stats {bagcheck_df.groupby('experimental')['service_time'].agg(['mean', 'median', 'min', 'max', 'count'])}")
+print(f" Bag-Drop Stats {bag_drop.groupby('experimental')['service_time'].agg(['mean', 'median', 'min', 'max', 'count'])}")
+print(f" Bag-Reclaim Stats {bag_reclaim.groupby('experimental')['service_time'].agg(['mean', 'median', 'min', 'max', 'count'])}")
 
 print("Bag-Reclaim Service Time Statistics:", bag_reclaim["service_time"].describe())   
 
 print("Bag-Drop Service Time Statistics:", bag_drop["service_time"].describe())     
+
+
+# ------------------ Block 2: Server Capacity from Overlaps -------------------------------
+
+bag_drop_results = {}
+
+for d in bag_drop["day"].unique():
+    
+    bag_drop_day = bag_drop[bag_drop["day"] == d]
+
+    start = pd.DataFrame({"time": bag_drop_day["start_s"], "change": 1})
+    end = pd.DataFrame({"time": bag_drop_day["end_s"], "change": -1})
+
+    events = pd.concat([start, end])
+
+    events = events.sort_values(["time", "change"])
+
+    events["busy"] = events["change"].cumsum()
+
+    bag_drop_results[d] = events["busy"].max()
+
+print("Max Bag-Drop Busy Servers by Day:", bag_drop_results)
+
+
+d = "2018_03_12"
+
+bag_drop_day = bag_drop[bag_drop["day"] == d]
+
+start = pd.DataFrame({"time": bag_drop_day["start_s"], "change": 1})
+end = pd.DataFrame({"time": bag_drop_day["end_s"], "change": -1})
+
+events = pd.concat([start, end])
+
+events = events.sort_values(["time", "change"])
+
+events["busy"] = events["change"].cumsum()
+
+events["duration"] = events["time"].shift(-1) - events["time"]
+
+time_at_next_level = events.groupby("busy")["duration"].sum()
+
+print(time_at_next_level)
+
+
+
+
+
+bag_reclaim_results = {}
+
+for d in bag_reclaim["day"].unique():
+    
+    bag_reclaim_day = bag_reclaim[bag_reclaim["day"] == d]
+
+    start = pd.DataFrame({"time": bag_reclaim_day["start_s"], "change": 1})
+    end = pd.DataFrame({"time": bag_reclaim_day["end_s"], "change": -1})
+
+    events = pd.concat([start, end])
+
+    events = events.sort_values(["time", "change"])
+
+    events["busy"] = events["change"].cumsum()
+
+    bag_reclaim_results[d] = events["busy"].max()
+
+print("Max Bag-Reclaim Busy Servers by Day:", bag_reclaim_results)
+
+
+
+d = "2018_03_31"
+
+bag_reclaim_day = bag_reclaim[bag_reclaim["day"] == d]
+
+start = pd.DataFrame({"time": bag_reclaim_day["start_s"], "change": 1})
+end = pd.DataFrame({"time": bag_reclaim_day["end_s"], "change": -1})
+
+events = pd.concat([start, end])
+
+events = events.sort_values(["time", "change"])
+
+events["busy"] = events["change"].cumsum()
+
+events["duration"] = events["time"].shift(-1) - events["time"]
+
+time_at_next_level = events.groupby("busy")["duration"].sum()
+
+print(time_at_next_level)
