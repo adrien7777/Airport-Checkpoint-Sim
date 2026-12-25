@@ -124,6 +124,34 @@ Results (after cleaning):
 Future model note: some passengers' bags are reclaimed by
 another group member.
 
+## Pat-down (WTMD check)
+
+- Columns 'Time Start WTMD Check' / 'Time End WTMD Check'
+- Rows: 213 (started and ended, removed: 0)
+- Overall: ## Pat-down (WTMD check)
+- Columns: `Time Start WTMD check` / `Time End WTMD check`
+- Rows: 214 started → 213 after cleaning (removed: 1 missing end time)
+- Overall: mean 22.4 s, median 21 s, std 18.6, n = 213
+- Normal: mean 24.5 s, median 22 s (n = 107) · Experimental: mean 20.3 s, median 19 s (n = 106)
+- Notes: slightly right-skewed; experimental a bit faster, small sample
+- Model input: 24.5 s (normal mean)
+
+## ETD check
+- Columns: `Time Start ETD check` / `Time End ETD check`
+- Rows: 313 started → 308 after cleaning (removed: 4 missing end time, 1 invalid time)
+- Overall: mean 12.1 s, median 7 s, std 15.4, n = 308
+- Normal: mean 14.7 s, median 8 s (n = 177) · Experimental: mean 8.7 s, median 4 s (n = 131)
+- Notes: strongly right-skewed (most swabs quick, a few long); experimental much faster
+- Model input: 14.7 s (normal mean)
+
+## Baggage check
+- Columns: `Time Start Baggage Check` / `Time End Baggage Check`
+- Rows: 174 started → 168 after
+- Overall: mean 59.7 s, median 42 s, std 53.7, n = 168
+- Normal: mean 62.0 s, median 46 s (n = 101) · Experimental: mean 56.3 s, median 36 s (n = 67)
+- Notes: right-skewed; experimental a bit faster, smallest sample of all stages
+- Model input: 62.0 s (normal mean)
+
 ## Routing Probabilities
 
 This is the share of all passengers.
