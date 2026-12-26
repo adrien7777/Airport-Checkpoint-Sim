@@ -1,5 +1,6 @@
 import random
 import simpy
+import statistics
 
 ARRIVAL_RATE = 96 / 3600
 BAG_DROP_MEAN = 63.45
@@ -9,10 +10,22 @@ WTMD_RATE = 1 / WTMD_MEAN
 RECLAIM_MEAN = 64.54 ##Assumed time for reclaim since there is no end time
 RECLAIM_RATE = 1 / RECLAIM_MEAN
 RUN_TIME = 3600 * 8 #8 Hours for testing
+PATDOWN_MEAN = 24.5 ##Assumed time for pat down since there is no end time
+ETD_MEAN = 14.7 
+BAGCHECK_MEAN = 62.0
+P_WTMD2 = 0.138
+P_WTMD3 = 0.007
+P_PATDOWN = 0.089
+P_ETD = 0.130
+P_BAGCHECK = 0.072
+PATDOWN_CAPACITY = 1
+ETD_CAPACITY = 1
+BAGCHECK_CAPACITY = 1
+
 
 results = []
 
-def passenger(env,bag_drop_server,wtmd_server,reclaim_server):
+def passenger(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server):
     record = {}
     record["arrival_time"] = env.now
     bag_drop_arrival_time = env.now
@@ -29,6 +42,50 @@ def passenger(env,bag_drop_server,wtmd_server,reclaim_server):
         record["wtmd_time"] = env.now - wtmd_arrival_time
         yield env.timeout(random.expovariate(WTMD_RATE))
 
+
+    if random.random() < P_PATDOWN:
+
+        patdown_arrival_time = env.now
+        with patdown_server.request() as req:
+            yield req
+            record["patdown_wait"] = env.now - patdown_arrival_time
+            yield env.timeout(random.expovariate(1 / PATDOWN_MEAN))
+
+    else:
+        record["patdown_wait"] = None
+
+    if random.random() < P_WTMD2:
+        wtmd2_arrival_time = env.now
+        with wtmd_server.request() as req:
+            yield req
+            record["wtmd2_wait"] = env.now - wtmd2_arrival_time
+            yield env.timeout(random.expovariate(1 / WTMD_MEAN))
+
+        if random.random() < P_WTMD3:
+            wtmd3_arrival_time = env.now
+            with wtmd_server.request() as req:
+                yield req
+                record["wtmd3_wait"] = env.now - wtmd3_arrival_time
+                yield env.timeout(random.expovariate(1 / WTMD_MEAN))
+
+        else: 
+                    record["wtmd3_wait"] = None
+
+    else:
+        record["wtmd2_wait"] = None
+        record["wtmd3_wait"] = None
+
+    if random.random() < P_ETD:
+
+        etd_arrival_time = env.now
+        with etd_server.request() as req:
+            yield req
+            record["etd_wait"] = env.now - etd_arrival_time
+            yield env.timeout(random.expovariate(1 / ETD_MEAN))
+
+    else:
+        record["etd_wait"] = None
+
     reclaim_arrival_time = env.now
 
     with reclaim_server.request() as req:
@@ -36,27 +93,79 @@ def passenger(env,bag_drop_server,wtmd_server,reclaim_server):
         record["reclaim_time"] = env.now - reclaim_arrival_time
         yield env.timeout(random.expovariate(RECLAIM_RATE))
 
+    if random.random() < P_BAGCHECK:
+        bagcheck_arrival_time = env.now
+        with bagcheck_server.request() as req:
+            yield req
+            record["bagcheck_wait"] = env.now - bagcheck_arrival_time
+            yield env.timeout(random.expovariate(1 / BAGCHECK_MEAN))
+
+    else:
+        record["bagcheck_wait"] = None
+
     record["left_time"] = env.now
     record["total_time"] = record["left_time"] - record["arrival_time"]
     results.append(record)
 
 
-def arrivals(env,bag_drop_server,wtmd_server,reclaim_server):
+def arrivals(env,bag_drop_server,wtmd_server,patdown_server, etd_server, reclaim_server, bagcheck_server):
     while True:
         yield env.timeout(random.expovariate(ARRIVAL_RATE))
-        env.process(passenger(env, bag_drop_server, wtmd_server, reclaim_server))
+        env.process(passenger(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server))
+
+def run_simulation(seed):
+    random.seed(seed)
+    results.clear()
 
 
-random.seed(42)
-env = simpy.Environment()
-bag_drop_server = simpy.Resource(env, capacity=2)
-wtmd_server = simpy.Resource(env, capacity=1)
-reclaim_server = simpy.Resource(env, capacity=2)
-env.process(arrivals(env,bag_drop_server, wtmd_server, reclaim_server))
-env.run(until=RUN_TIME)
+def run_once(seed):
+
+    random.seed(seed)
+    results.clear()
+    env = simpy.Environment()
+    bag_drop_server = simpy.Resource(env, capacity=5)
+    wtmd_server = simpy.Resource(env, capacity=1)
+    reclaim_server = simpy.Resource(env, capacity=5)
+    patdown_server = simpy.Resource(env, capacity=PATDOWN_CAPACITY)
+    bagcheck_server = simpy.Resource(env, capacity=BAGCHECK_CAPACITY)
+    etd_server = simpy.Resource(env, capacity=ETD_CAPACITY)
+    env.process(arrivals(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server))
+    env.run(until=RUN_TIME)
+    return sum([r['total_time'] for r in results]) / len(results)
+
+
+patdown_wait = [r["patdown_wait"] for r in results if r["patdown_wait"] is not None]
+etd_wait = [r["etd_wait"] for r in results if r["etd_wait"] is not None]
+bagcheck_wait = [r["bagcheck_wait"] for r in results if r["bagcheck_wait"] is not None]
+wtmd2_wait = [r["wtmd2_wait"] for r in results if r["wtmd2_wait"] is not None]
+wtmd3_wait = [r["wtmd3_wait"] for r in results if r["wtmd3_wait"] is not None]
+
+run_once(42)
 
 print(f"Average Bag Drop Time: {sum([r['bag_drop_time'] for r in results]) / len(results):.2f} seconds")
 print(f"Average WTMD Time: {sum([r['wtmd_time'] for r in results]) / len(results):.2f} seconds")
+
+print(f"Passengers who went through WTMD2: {len(wtmd2_wait)}")
+print(f"Average WTMD2 Time: {sum([r['wtmd2_wait'] for r in results if r['wtmd2_wait'] is not None]) / len([r for r in results if r['wtmd2_wait'] is not None]):.2f} seconds")
+
+if len(wtmd3_wait) > 0:
+    print(f"Passengers who went through WTMD3: {len(wtmd3_wait)}")
+    print(f"Average WTMD3 Time: {sum([r['wtmd3_wait'] for r in results if r['wtmd3_wait'] is not None]) / len([r for r in results if r['wtmd3_wait'] is not None]):.2f} seconds")
+
+print(f"Passengers who went through Pat-Down: {len(patdown_wait)}")
+print(f"Average Pat-Down Time: {sum([r['patdown_wait'] for r in results if r['patdown_wait'] is not None]) / len([r for r in results if r['patdown_wait'] is not None]):.2f} seconds")
+
+print(f"Passengers who went through ETD: {len(etd_wait)}")
+print(f"Average ETD Time: {sum([r['etd_wait'] for r in results if r['etd_wait'] is not None]) / len([r for r in results if r['etd_wait'] is not None]):.2f} seconds")
+
 print(f"Average RECLAIM Time: {sum([r['reclaim_time'] for r in results]) / len(results):.2f} seconds")
+
+print(f"Passengers who went through bag check: {len(bagcheck_wait)}")
+print(f"Average Bag Check Time: {sum([r['bagcheck_wait'] for r in results if r['bagcheck_wait'] is not None]) / len([r for r in results if r['bagcheck_wait'] is not None]):.2f} seconds")
+
 print(f"Total Passengers: {len(results)}")
 print(f"Average Total Time: {sum([r['total_time'] for r in results]) / len(results):.2f} seconds")
+
+averages = [run_once(s) for s in range(1,21)]
+print(f"Mean total time over 20 runs: {statistics.mean(averages):.2f}")
+print(f"Spread over 20 runs: {statistics.stdev(averages):.2f}")
