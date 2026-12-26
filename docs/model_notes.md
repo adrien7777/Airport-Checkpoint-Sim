@@ -20,3 +20,12 @@
 - bag drop is the bottleneck (~40% of total time)
 - single run is noisy (reclaim 81 s vs ~180 s M/M/2 theory) → TODO: run multiple seeds (replications)
 - TODO: estimate real bag-drop and reclaim capacities from data
+
+## Model v0.3
+
+- Capacities from data (overlap analysis, 98% rule): bag drop 5, reclaim 5.
+- Pat-down, ETD, baggage check capacities are all 1 (assumed, not measured).
+- Branches: pat down 8.9%, ETD 13.0%, baggage check 7.2% (after reclaim).
+- WTMD repeat walks: 2nd one is 13.8%, 3rd 0.7% of those; same WTMD resource.
+- Result: mean total time 144.5s, std 2.5s over 20 replications.
+- Bag-drop queue from v0.2 (~147s) disappeared once capacity matched the data.
