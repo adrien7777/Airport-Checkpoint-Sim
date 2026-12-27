@@ -166,10 +166,6 @@ time_at_next_level = events.groupby("busy")["duration"].sum()
 
 print(time_at_next_level)
 
-
-
-
-
 bag_reclaim_results = {}
 
 for d in bag_reclaim["day"].unique():
@@ -209,3 +205,38 @@ events["duration"] = events["time"].shift(-1) - events["time"]
 time_at_next_level = events.groupby("busy")["duration"].sum()
 
 print(time_at_next_level)
+
+# --------------- Block: Arrivals per Hour ---------------------
+
+bag_drop["hour"] = bag_drop["start_s"] // 3600
+print(bag_drop[["day", "start_s", "hour"]].head(10))
+print(sorted(bag_drop["hour"].unique()))
+
+counts = bag_drop.groupby(["day", "hour"]).size()
+print(counts)
+
+arrival_windows = bag_drop.groupby("day")["start_s"].agg(["min", "max"])
+print(arrival_windows)
+
+rows = []
+
+for (day, hour ), counts in counts.items():
+
+    start = arrival_windows.loc[day, "min"]
+    end = arrival_windows.loc[day, "max"]
+    hour_start = hour * 3600
+    hour_end = (hour + 1) * 3600
+
+    observed = min(end, hour_end) - max(start, hour_start)
+    observed = max(observed, 0)
+
+    rows.append({"Day": day, "Hour": hour, "Count": counts, "Observed": observed})
+
+hourly = pd.DataFrame(rows)
+print(hourly)
+
+by_hour = hourly.groupby("Hour")[["Count", "Observed"]].sum()
+
+by_hour["rate_per_hour"] = by_hour["Count"] / (by_hour["Observed"] / 3600)
+
+print(by_hour)

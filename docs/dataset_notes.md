@@ -170,6 +170,17 @@ Notes:
 - Experimental days were early morning sessions so (~5-7 am), which are the airport's busiest period, so not directly comparable to normal sessions which occurred during afternoon and morning
 - These are service start times, not arrival start times so busy periods may not be well represented
 
+## Arrival Rates by Hour
+
+- Arrival = bag-drop start time; hour = start_s // 3600
+- Problem: sessions cover only 1–3 hours and often stop mid-hour, so raw counts understate busy hours
+- Method: per session, recording window = first to last arrival; observed time per hour = overlap of window and clock hour; rate = total passengers ÷ total hours observed (summed across sessions)
+- Rates (passengers/hour): 5 am 117.6 · 6 am 130.4 (peak) · 7 am 100.6
+- Other hours: 8–10 am and 1 pm from one session only (10 am = 3 passengers); 11 am–12 pm not observed; afternoon 2–3 pm ~107–128
+- Model uses 5–8 am only (best-covered hours); SIM_START_HOUR = 5, RUN_TIME = 3 h
+- Assumptions: a/b sheets covering the same hours are treated as separate lanes and rate is per lane
+- - Result: mean total time 146.3 s (std 6.8 s, 20 runs) vs 144.5 s with flat 96/h rate; difference smaller than spread
+
 ## Flowchart Assumptions
 
 1. Failed checks are not considered:
