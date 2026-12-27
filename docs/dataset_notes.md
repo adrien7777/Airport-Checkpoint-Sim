@@ -206,3 +206,10 @@ passengers by the time they are done with their security checks.
 - Rule chosen: picking the level covering 98% of the observed time
 - Thus bag drop was chosen to be 5 and reclaim to be 5 as well
 - Model previously assumed 2 servers, overestimating bag-drop queueing.
+
+## Scenario Comparison (5 to 8 am, 20 replications)
+
+The experimental lane layout actually reduced mean time through the checkpoint from 146.3s to 134.4s ( about -11.9s)
+and was faster in 20 of 20 runs. The standard error of the difference is about 1.7s so the improvement is very unlikely
+to be due to random chance. The gain comes from faster reclaim time (-14s) and is partly offset by a slower bag drop (+5s).
+Assumptions: routing %, WTMD time and capacities are the same in both scenarios and same seeds used for both.

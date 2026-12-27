@@ -5,7 +5,7 @@ import statistics
 SIM_START_HOUR = 5
 SCENARIOS = {
     "normal": {"bag_drop_mean": 63.45, "reclaim_mean": 64.54, "patdown_mean": 24.5, "ETD_mean": 14.7, "bagcheck_mean": 62.0},
-    "experimental": {"bag_drop_mean": 68.24, "reclaim_mean": 50.64, "patdown_mean": 20.3, "ETD_mean": 8.7, "baggage_check_mean": 56.3}
+    "experimental": {"bag_drop_mean": 68.24, "reclaim_mean": 50.64, "patdown_mean": 20.3, "ETD_mean": 8.7, "bagcheck_mean": 56.3}
 
 }
 
@@ -179,6 +179,18 @@ print(f"Average Bag Check Time: {sum([r['bagcheck_wait'] for r in results if r['
 print(f"Total Passengers: {len(results)}")
 print(f"Average Total Time: {sum([r['total_time'] for r in results]) / len(results):.2f} seconds")
 
-averages = [run_once(s, "normal") for s in range(1,21)]
-print(f"Mean total time over 20 runs: {statistics.mean(averages):.2f} seconds")
-print(f"Spread over 20 runs: {statistics.stdev(averages):.2f} seconds")
+normal_averages = [run_once(s, "normal") for s in range(1,21)]
+print(f"Mean total time over 20 runs for normal: {statistics.mean(normal_averages):.2f} seconds")
+print(f"Spread over 20 runs for normal: {statistics.stdev(normal_averages):.2f} seconds")
+
+exp_averages = [run_once(s, "experimental") for s in range(1,21)]
+print(f"Mean total time over 20 runs for exp: {statistics.mean(exp_averages):.2f} seconds")
+print(f"Spread over 20 runs for exp: {statistics.stdev(exp_averages):.2f} seconds")
+
+mode_diff = [normal - exp for normal, exp in zip(normal_averages, exp_averages)]
+
+
+print(f" Mean difference between lanes: {statistics.mean(mode_diff):.2f} seconds")
+print(f" Spread between lanes: {statistics.stdev(mode_diff):.2f} seconds")
+
+print(f" Experimental is faster in {sum(d > 0 for d in mode_diff)} of 20 runs")
