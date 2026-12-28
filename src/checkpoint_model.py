@@ -1,6 +1,16 @@
 import random
 import simpy
 import statistics
+import logging, os
+
+os.makedirs("logs", exist_ok=True)
+
+logging.basicConfig(
+
+    filename = "logs/sim.log",
+    level = logging.INFO,
+    format = "%(asctime)s %(levelname)s %(message)s",
+)
 
 SIM_START_HOUR = 5
 SCENARIOS = {
@@ -134,6 +144,8 @@ def run_once(seed, scenario_name):
 
     scenario = SCENARIOS[scenario_name]
 
+    logging.info(f" Run start: seed = {seed}, scenario = {scenario_name}")
+
     random.seed(seed)
     results.clear()
     env = simpy.Environment()
@@ -145,7 +157,20 @@ def run_once(seed, scenario_name):
     etd_server = simpy.Resource(env, capacity=ETD_CAPACITY)
     env.process(arrivals(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server, scenario))
     env.run(until=RUN_TIME)
-    return sum([r['total_time'] for r in results]) / len(results)
+
+    mean_time = sum([r['total_time'] for r in results]) / len(results)
+
+    logging.info(f" Run end: seed = {seed}, scenario = {scenario_name}, "
+                 f" passengers = {len(results)}, mean total = {mean_time:.2f}")
+
+    if len(results) == 0:
+        logging.warning(f"Run had 0 passengers: seed={seed}, scenario={scenario_name}")
+        return 0
+
+    if mean_time > 200:
+        logging.warning(f"Slow run: mean total={mean_time:.2f}s")
+
+    return mean_time
 
 run_once(42, "normal")
 
