@@ -27,10 +27,10 @@ BAG_DROP_MEAN = 63.45
 BAG_DROP_RATE = 1 / BAG_DROP_MEAN
 WTMD_MEAN = 5 ##Assumed time for WTMD since there is no end time
 WTMD_RATE = 1 / WTMD_MEAN
-RECLAIM_MEAN = 64.54 ##Assumed time for reclaim since there is no end time
+RECLAIM_MEAN = 64.54 
 RECLAIM_RATE = 1 / RECLAIM_MEAN
-RUN_TIME = 3 * 60 * 60 #8 Hours for testing
-PATDOWN_MEAN = 24.5 ##Assumed time for pat down since there is no end time
+RUN_TIME = 3 * 60 * 60 #3 Hours for testing
+PATDOWN_MEAN = 24.5 
 ETD_MEAN = 14.7 
 BAGCHECK_MEAN = 62.0
 P_WTMD2 = 0.138
@@ -77,7 +77,7 @@ def passenger(env, bag_drop_server, wtmd_server, patdown_server, etd_server, rec
                 yield env.timeout(random.expovariate(1 / WTMD_MEAN))
 
         else: 
-                    record["wtmd3_wait"] = None
+            record["wtmd3_wait"] = None
 
     else:
         record["wtmd2_wait"] = None
@@ -135,11 +135,6 @@ def arrivals(env,bag_drop_server,wtmd_server,patdown_server, etd_server, reclaim
         yield env.timeout(random.expovariate(rate))
         env.process(passenger(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server, scenario))
 
-def run_simulation(seed):
-    random.seed(seed)
-    results.clear()
-
-
 def run_once(seed, scenario_name):
 
     scenario = SCENARIOS[scenario_name]
@@ -158,17 +153,17 @@ def run_once(seed, scenario_name):
     env.process(arrivals(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server, scenario))
     env.run(until=RUN_TIME)
 
+    if len(results) == 0:
+        logging.warning(f"Run had 0 passengers: seed={seed}, scenario={scenario_name}")
+        return 0
+
     mean_time = sum([r['total_time'] for r in results]) / len(results)
 
     logging.info(f" Run end: seed = {seed}, scenario = {scenario_name}, "
                  f" passengers = {len(results)}, mean total = {mean_time:.2f}")
 
-    if len(results) == 0:
-        logging.warning(f"Run had 0 passengers: seed={seed}, scenario={scenario_name}")
-        return 0
-
     if mean_time > 200:
-        logging.warning(f"Slow run: mean total={mean_time:.2f}s")
+        logging.warning(f"Slow run: mean total={mean_time:.2f}s, seed = {seed}, scenario = {scenario_name}")
 
     return mean_time
 
@@ -184,22 +179,22 @@ print(f"Average Bag Drop Wait: {sum([r['bag_drop_time'] for r in results]) / len
 print(f"Average WTMD Wait: {sum([r['wtmd_time'] for r in results]) / len(results):.2f} seconds")
 
 print(f"Passengers who went through WTMD2: {len(wtmd2_wait)}")
-print(f"Average WTMD2 Time: {sum([r['wtmd2_wait'] for r in results if r['wtmd2_wait'] is not None]) / len([r for r in results if r['wtmd2_wait'] is not None]):.2f} seconds")
+print(f"Average WTMD2 Wait: {sum([r['wtmd2_wait'] for r in results if r['wtmd2_wait'] is not None]) / len([r for r in results if r['wtmd2_wait'] is not None]):.2f} seconds")
 
 if len(wtmd3_wait) > 0:
     print(f"Passengers who went through WTMD3: {len(wtmd3_wait)}")
-    print(f"Average WTMD3 Time: {sum([r['wtmd3_wait'] for r in results if r['wtmd3_wait'] is not None]) / len([r for r in results if r['wtmd3_wait'] is not None]):.2f} seconds")
+    print(f"Average WTMD3 Wait: {sum([r['wtmd3_wait'] for r in results if r['wtmd3_wait'] is not None]) / len([r for r in results if r['wtmd3_wait'] is not None]):.2f} seconds")
 
 print(f"Passengers who went through Pat-Down: {len(patdown_wait)}")
-print(f"Average Pat-Down Time: {sum([r['patdown_wait'] for r in results if r['patdown_wait'] is not None]) / len([r for r in results if r['patdown_wait'] is not None]):.2f} seconds")
+print(f"Average Pat-Down Wait: {sum([r['patdown_wait'] for r in results if r['patdown_wait'] is not None]) / len([r for r in results if r['patdown_wait'] is not None]):.2f} seconds")
 
 print(f"Passengers who went through ETD: {len(etd_wait)}")
-print(f"Average ETD Time: {sum([r['etd_wait'] for r in results if r['etd_wait'] is not None]) / len([r for r in results if r['etd_wait'] is not None]):.2f} seconds")
+print(f"Average ETD Wait: {sum([r['etd_wait'] for r in results if r['etd_wait'] is not None]) / len([r for r in results if r['etd_wait'] is not None]):.2f} seconds")
 
-print(f"Average RECLAIM Time: {sum([r['reclaim_time'] for r in results]) / len(results):.2f} seconds")
+print(f"Average RECLAIM Wait: {sum([r['reclaim_time'] for r in results]) / len(results):.2f} seconds")
 
 print(f"Passengers who went through bag check: {len(bagcheck_wait)}")
-print(f"Average Bag Check Time: {sum([r['bagcheck_wait'] for r in results if r['bagcheck_wait'] is not None]) / len([r for r in results if r['bagcheck_wait'] is not None]):.2f} seconds")
+print(f"Average Bag Check Wait: {sum([r['bagcheck_wait'] for r in results if r['bagcheck_wait'] is not None]) / len([r for r in results if r['bagcheck_wait'] is not None]):.2f} seconds")
 
 print(f"Total Passengers: {len(results)}")
 print(f"Average Total Time: {sum([r['total_time'] for r in results]) / len(results):.2f} seconds")
