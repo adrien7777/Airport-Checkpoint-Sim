@@ -18,3 +18,5 @@ python-dateutil==4.0.0
 scipy==1.18.1
 simpy==4.1.2
 tzdata==2026.6
+psycopg==3.3.11
+psycopg-binary==3.3.11
