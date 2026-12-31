@@ -213,3 +213,7 @@ The experimental lane layout actually reduced mean time through the checkpoint f
 and was faster in 20 of 20 runs. The standard error of the difference is about 1.7s so the improvement is very unlikely
 to be due to random chance. The gain comes from faster reclaim time (-14s) and is partly offset by a slower bag drop (+5s).
 Assumptions: routing %, WTMD time and capacities are the same in both scenarios and same seeds used for both.
+
+![Normal vs experimental](../results/scenario_comparison.png)
+
+Experimental lanes are about 12 seconds faster on average and vary less between runs.
