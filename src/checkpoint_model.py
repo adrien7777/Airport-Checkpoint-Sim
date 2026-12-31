@@ -1,7 +1,7 @@
 import random
 import simpy
 import statistics
-import logging, os
+import logging, os, psycopg
 
 os.makedirs("logs", exist_ok=True)
 
@@ -135,6 +135,20 @@ def arrivals(env,bag_drop_server,wtmd_server,patdown_server, etd_server, reclaim
         yield env.timeout(random.expovariate(rate))
         env.process(passenger(env, bag_drop_server, wtmd_server, patdown_server, etd_server, reclaim_server, bagcheck_server, scenario))
 
+def save_run(seed, scenario_name, passengers, mean_time):
+    with psycopg.connect(
+        dbname = os.environ["DB_NAME"],
+        user= os.environ["DB_USER"],
+        password= os.environ["DB_PASSWORD"],
+        host="localhost",
+
+    ) as conn:
+        conn.execute(
+        "INSERT INTO runs (seed, scenario, passengers, mean_total) VALUES (%s, %s, %s, %s);",
+        (seed, scenario_name, passengers, mean_time),
+        )
+
+
 def run_once(seed, scenario_name):
 
     scenario = SCENARIOS[scenario_name]
@@ -164,6 +178,8 @@ def run_once(seed, scenario_name):
 
     if mean_time > 200:
         logging.warning(f"Slow run: mean total={mean_time:.2f}s, seed = {seed}, scenario = {scenario_name}")
+
+    save_run(seed, scenario_name, len(results), mean_time)
 
     return mean_time
 
