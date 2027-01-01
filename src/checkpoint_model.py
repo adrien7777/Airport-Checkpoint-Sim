@@ -183,50 +183,55 @@ def run_once(seed, scenario_name):
 
     return mean_time
 
-run_once(42, "normal")
+def main():
 
-patdown_wait = [r["patdown_wait"] for r in results if r["patdown_wait"] is not None]
-etd_wait = [r["etd_wait"] for r in results if r["etd_wait"] is not None]
-bagcheck_wait = [r["bagcheck_wait"] for r in results if r["bagcheck_wait"] is not None]
-wtmd2_wait = [r["wtmd2_wait"] for r in results if r["wtmd2_wait"] is not None]
-wtmd3_wait = [r["wtmd3_wait"] for r in results if r["wtmd3_wait"] is not None]
+    run_once(42, "normal")
 
-print(f"Average Bag Drop Wait: {sum([r['bag_drop_time'] for r in results]) / len(results):.2f} seconds")
-print(f"Average WTMD Wait: {sum([r['wtmd_time'] for r in results]) / len(results):.2f} seconds")
+    patdown_wait = [r["patdown_wait"] for r in results if r["patdown_wait"] is not None]
+    etd_wait = [r["etd_wait"] for r in results if r["etd_wait"] is not None]
+    bagcheck_wait = [r["bagcheck_wait"] for r in results if r["bagcheck_wait"] is not None]
+    wtmd2_wait = [r["wtmd2_wait"] for r in results if r["wtmd2_wait"] is not None]
+    wtmd3_wait = [r["wtmd3_wait"] for r in results if r["wtmd3_wait"] is not None]
 
-print(f"Passengers who went through WTMD2: {len(wtmd2_wait)}")
-print(f"Average WTMD2 Wait: {sum([r['wtmd2_wait'] for r in results if r['wtmd2_wait'] is not None]) / len([r for r in results if r['wtmd2_wait'] is not None]):.2f} seconds")
+    print(f"Average Bag Drop Wait: {sum([r['bag_drop_time'] for r in results]) / len(results):.2f} seconds")
+    print(f"Average WTMD Wait: {sum([r['wtmd_time'] for r in results]) / len(results):.2f} seconds")
 
-if len(wtmd3_wait) > 0:
-    print(f"Passengers who went through WTMD3: {len(wtmd3_wait)}")
-    print(f"Average WTMD3 Wait: {sum([r['wtmd3_wait'] for r in results if r['wtmd3_wait'] is not None]) / len([r for r in results if r['wtmd3_wait'] is not None]):.2f} seconds")
+    print(f"Passengers who went through WTMD2: {len(wtmd2_wait)}")
+    print(f"Average WTMD2 Wait: {sum([r['wtmd2_wait'] for r in results if r['wtmd2_wait'] is not None]) / len([r for r in results if r['wtmd2_wait'] is not None]):.2f} seconds")
 
-print(f"Passengers who went through Pat-Down: {len(patdown_wait)}")
-print(f"Average Pat-Down Wait: {sum([r['patdown_wait'] for r in results if r['patdown_wait'] is not None]) / len([r for r in results if r['patdown_wait'] is not None]):.2f} seconds")
+    if len(wtmd3_wait) > 0:
+        print(f"Passengers who went through WTMD3: {len(wtmd3_wait)}")
+        print(f"Average WTMD3 Wait: {sum([r['wtmd3_wait'] for r in results if r['wtmd3_wait'] is not None]) / len([r for r in results if r['wtmd3_wait'] is not None]):.2f} seconds")
 
-print(f"Passengers who went through ETD: {len(etd_wait)}")
-print(f"Average ETD Wait: {sum([r['etd_wait'] for r in results if r['etd_wait'] is not None]) / len([r for r in results if r['etd_wait'] is not None]):.2f} seconds")
+    print(f"Passengers who went through Pat-Down: {len(patdown_wait)}")
+    print(f"Average Pat-Down Wait: {sum([r['patdown_wait'] for r in results if r['patdown_wait'] is not None]) / len([r for r in results if r['patdown_wait'] is not None]):.2f} seconds")
 
-print(f"Average RECLAIM Wait: {sum([r['reclaim_time'] for r in results]) / len(results):.2f} seconds")
+    print(f"Passengers who went through ETD: {len(etd_wait)}")
+    print(f"Average ETD Wait: {sum([r['etd_wait'] for r in results if r['etd_wait'] is not None]) / len([r for r in results if r['etd_wait'] is not None]):.2f} seconds")
 
-print(f"Passengers who went through bag check: {len(bagcheck_wait)}")
-print(f"Average Bag Check Wait: {sum([r['bagcheck_wait'] for r in results if r['bagcheck_wait'] is not None]) / len([r for r in results if r['bagcheck_wait'] is not None]):.2f} seconds")
+    print(f"Average RECLAIM Wait: {sum([r['reclaim_time'] for r in results]) / len(results):.2f} seconds")
 
-print(f"Total Passengers: {len(results)}")
-print(f"Average Total Time: {sum([r['total_time'] for r in results]) / len(results):.2f} seconds")
+    print(f"Passengers who went through bag check: {len(bagcheck_wait)}")
+    print(f"Average Bag Check Wait: {sum([r['bagcheck_wait'] for r in results if r['bagcheck_wait'] is not None]) / len([r for r in results if r['bagcheck_wait'] is not None]):.2f} seconds")
 
-normal_averages = [run_once(s, "normal") for s in range(1,21)]
-print(f"Mean total time over 20 runs for normal: {statistics.mean(normal_averages):.2f} seconds")
-print(f"Spread over 20 runs for normal: {statistics.stdev(normal_averages):.2f} seconds")
+    print(f"Total Passengers: {len(results)}")
+    print(f"Average Total Time: {sum([r['total_time'] for r in results]) / len(results):.2f} seconds")
 
-exp_averages = [run_once(s, "experimental") for s in range(1,21)]
-print(f"Mean total time over 20 runs for exp: {statistics.mean(exp_averages):.2f} seconds")
-print(f"Spread over 20 runs for exp: {statistics.stdev(exp_averages):.2f} seconds")
+    normal_averages = [run_once(s, "normal") for s in range(1,21)]
+    print(f"Mean total time over 20 runs for normal: {statistics.mean(normal_averages):.2f} seconds")
+    print(f"Spread over 20 runs for normal: {statistics.stdev(normal_averages):.2f} seconds")
 
-mode_diff = [normal - exp for normal, exp in zip(normal_averages, exp_averages)]
+    exp_averages = [run_once(s, "experimental") for s in range(1,21)]
+    print(f"Mean total time over 20 runs for exp: {statistics.mean(exp_averages):.2f} seconds")
+    print(f"Spread over 20 runs for exp: {statistics.stdev(exp_averages):.2f} seconds")
+
+    mode_diff = [normal - exp for normal, exp in zip(normal_averages, exp_averages)]
 
 
-print(f" Mean difference between lanes: {statistics.mean(mode_diff):.2f} seconds")
-print(f" Spread between lanes: {statistics.stdev(mode_diff):.2f} seconds")
+    print(f" Mean difference between lanes: {statistics.mean(mode_diff):.2f} seconds")
+    print(f" Spread between lanes: {statistics.stdev(mode_diff):.2f} seconds")
 
-print(f" Experimental is faster in {sum(d > 0 for d in mode_diff)} of 20 runs")
+    print(f" Experimental is faster in {sum(d > 0 for d in mode_diff)} of 20 runs")
+
+if __name__ == "__main__":
+    main()
